@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"net/http"
 	"os"
-	"path"
 	"time"
 
 	"github.com/Yandex-Practicum/go1fl-sprint6-final/internal/service"
@@ -39,7 +38,7 @@ func PostUpload(w http.ResponseWriter, r *http.Request) {
 	convertedText := service.ConvertBetweenMorseAndText(uploadedText)
 
 	dirname := "uploads"
-	var perm os.FileMode = 0o666
+	var perm os.FileMode = 0o755
 
 	if err := os.MkdirAll(dirname, perm); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -54,11 +53,17 @@ func PostUpload(w http.ResponseWriter, r *http.Request) {
 	defer root.Close()
 
 	filename := time.Now().UTC().Format("2006.01.02 15.04.05.000.txt")
-	root.Create(filename)
+
+	f, err := root.Create(filename)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer f.Close()
 
 	buff = bytes.NewBufferString(convertedText)
-	filepath := path.Join(dirname, filename)
-	if err := os.WriteFile(filepath, buff.Bytes(), perm); err != nil {
+
+	if _, err := f.Write(buff.Bytes()); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
