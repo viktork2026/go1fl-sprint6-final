@@ -24,14 +24,14 @@ func GetRoot(w http.ResponseWriter, r *http.Request) {
 func PostUpload(w http.ResponseWriter, r *http.Request) {
 	file, _, err := r.FormFile("myFile")
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	defer file.Close()
 
 	buff := &bytes.Buffer{}
 	if _, err := buff.ReadFrom(file); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
